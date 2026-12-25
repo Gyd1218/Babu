@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Winter Wish For You</title>
+
+  <!-- Google Fonts: Great Vibes & Playfair Display (headings), Lora & Quicksand (body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Quicksand:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. THEME VARIABLES & RESET
+       ========================================================================== */
+    :root {
+      --midnight: #0b132b;
+      --midnight-deep: #050914;
+      --midnight-soft: #1c2541;
+      --gold: #ffd166;
+      --gold-soft: rgba(255, 209, 102, 0.35);
+      --snow: #f8f9fa;
+      --crimson: #9b2226;
+      --crimson-bright: #bb3e03;
+      --crimson-glow: rgba(155, 34, 38, 0.65);
+      --parchment: #fdf6e9;
+      --parchment-edge: #efe2c8;
+      --ink: #2b2118;
+      --ink-muted: #5c4b3b;
+
+      --font-script: "Great Vibes", cursive;
+      --font-serif-display: "Playfair Display", Georgia, serif;
+      --font-letter: "Lora", Georgia, serif;
+      --font-ui: "Quicksand", -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --transition-stage: 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 25%, #162244 0%, var(--midnight) 48%, var(--midnight-deep) 100%);
+      color: var(--snow);
+      font-family: var(--font-ui);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle ambient radial glow behind center stage */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 209, 102, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(155, 34, 38, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ==========================================================================
+       2. AMBIENT CANVASES (SNOWFALL & FAIRY-DUST / CONFETTI)
+       ========================================================================== */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* ==========================================================================
+       3. STAGE LAYOUT & TRANSITIONS
+       ========================================================================== */
+    .app-container {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+    }
+
+    .stage {
+      grid-area: 1 / 1;
+      width: 100%;
+      max-width: 880px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px) scale(0.97);
+      transition:
+        opacity var(--transition-stage),
+        transform var(--transition-stage),
+        visibility 0s linear 0.9s;
+      pointer-events: none;
+    }
+
+    .stage.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      transition:
+        opacity var(--transition-stage),
+        transform var(--transition-stage),
+        visibility 0s linear 0s;
+      pointer-events: auto;
+    }
+
+    .stage-subtitle {
+      font-family: var(--font-script);
+      font-size: clamp(2rem, 5vw, 3rem);
+      color: var(--gold);
+      text-shadow: 0 2px 18px rgba(255, 209, 102, 0.35);
+      margin-bottom: 0.4rem;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .stage-hint {
+      font-size: 0.92rem;
+      color: rgba(248, 249, 250, 0.72);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 2rem;
+      animation: gentle-pulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes gentle-pulse {
+
+      0%,
+      100% {
+        opacity: 0.55;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    /* ==========================================================================
+       4. STAGE 1: INTERACTIVE GLASSMORPHISM SNOW GLOBE
+       ========================================================================== */
+    .snow-globe-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transform-origin: bottom center;
+      transition: transform 0.35s ease;
+    }
+
+    .snow-globe-wrapper:hover {
+      transform: translateY(-4px) scale(1.015);
+    }
+
+    .snow-globe-wrapper.is-shaking {
+      animation: globe-shake 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      pointer-events: none;
+    }
+
+    @keyframes globe-shake {
+
+      0%,
+      100% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+
+      10% {
+        transform: translate(-10px, -6px) rotate(-6deg);
+      }
+
+      20% {
+        transform: translate(11px, 4px) rotate(6deg);
+      }
+
+      30% {
+        transform: translate(-12px, -3px) rotate(-7deg);
+      }
+
+      40% {
+        transform: translate(10px, 5px) rotate(5deg);
+      }
+
+      50% {
+        transform: translate(-8px, -4px) rotate(-4deg);
+      }
+
+      60% {
+        transform: translate(8px, 3px) rotate(4deg);
+      }
+
+      70% {
+        transform: translate(-5px, -2px) rotate(-2.5deg);
+      }
+
+      80% {
+        transform: translate(4px, 2px) rotate(2deg);
+      }
+
+      90% {
+        transform: translate(-2px, 0) rotate(-1deg);
+      }
+    }
+
+    .globe-sphere {
+      position: relative;
+      width: clamp(250px, 68vw, 320px);
+      height: clamp(250px, 68vw, 320px);
+      border-radius: 50%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(36, 59, 107, 0.45) 0%, rgba(11, 19, 43, 0.85) 75%, rgba(5, 9, 20, 0.95) 100%);
+      border: 2px solid rgba(248, 249, 250, 0.28);
+      box-shadow:
+        0 0 45px rgba(255, 209, 102, 0.18),
+        0 25px 50px rgba(0, 0, 0, 0.55),
+        inset 0 0 32px rgba(255, 255, 255, 0.16),
+        inset -16px -22px 40px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    /* Glass specular highlight */
+    .globe-sphere::before {
+      content: "";
+      position: absolute;
+      top: 7%;
+      left: 12%;
+      width: 42%;
+      height: 26%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 75%);
+      transform: rotate(-28deg);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* Rim reflection */
+    .globe-sphere::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .globe-scene-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    #globe-snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Twinkling tree lights inside SVG */
+    .tree-light {
+      animation: twinkle-light 2.2s ease-in-out infinite alternate;
+    }
+
+    .tree-light:nth-child(2n) {
+      animation-delay: 0.6s;
+    }
+
+    .tree-light:nth-child(3n) {
+      animation-delay: 1.2s;
+    }
+
+    @keyframes twinkle-light {
+      0% {
+        opacity: 0.45;
+        transform: scale(0.9);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1.15);
+      }
+    }
+
+    /* Globe wooden & brass base */
+    .globe-base {
+      position: relative;
+      width: clamp(195px, 52vw, 248px);
+      height: 54px;
+      margin-top: -18px;
+      z-index: 8;
+      background: linear-gradient(180deg, #4b2022 0%, #2c1012 55%, #190809 100%);
+      border-radius: 14px 14px 24px 24px;
+      border-top: 3px solid var(--gold);
+      box-shadow:
+        0 18px 36px rgba(0, 0, 0, 0.65),
+        inset 0 2px 4px rgba(255, 209, 102, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .globe-plaque {
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffe29a 0%, #d49b35 100%);
+      color: #2b1808;
+      font-family: var(--font-serif-display);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ==========================================================================
+       5. STAGE 2: WAX-SEALED TEXTURED ENVELOPE
+       ========================================================================== */
+    .envelope-scene {
+      position: relative;
+      width: min(380px, 88vw);
+      height: 250px;
+      perspective: 1200px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background:
+        repeating-linear-gradient(45deg,
+          rgba(139, 111, 78, 0.025) 0px,
+          rgba(139, 111, 78, 0.025) 2px,
+          transparent 2px,
+          transparent 6px),
+        linear-gradient(160deg, #f7eedc 0%, #eadbbf 100%);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.55),
+        0 0 35px rgba(255, 209, 102, 0.12),
+        inset 0 0 28px rgba(154, 122, 86, 0.18);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-scene:hover .envelope-body {
+      transform: translateY(-4px);
+    }
+
+    /* Inner pocket & folded letter that slides out */
+    .envelope-letter-preview {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 14px;
+      height: 82%;
+      background: linear-gradient(180deg, #fffaf0 0%, #f5e9d3 100%);
+      border-radius: 6px;
+      border: 1px solid rgba(196, 164, 118, 0.4);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 22px;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-letter-preview span {
+      font-family: var(--font-script);
+      font-size: 1.65rem;
+      color: var(--crimson);
+      opacity: 0.85;
+    }
+
+    .envelope-letter-lines {
+      width: 65%;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .envelope-letter-lines i {
+      display: block;
+      height: 2px;
+      background: rgba(92, 75, 59, 0.2);
+      border-radius: 2px;
+    }
+
+    /* Front side & bottom flaps */
+    .envelope-front-flaps {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-front-flaps::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #efe1c6 50%, transparent 50%);
+      clip-path: polygon(0 0, 52% 54%, 0 100%);
+      filter: drop-shadow(2px 0 4px rgba(0, 0, 0, 0.08));
+    }
+
+    .envelope-front-flaps::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #ebdcc0 50%, transparent 50%);
+      clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+      filter: drop-shadow(-2px 0 4px rgba(0, 0, 0, 0.08));
+    }
+
+    .envelope-bottom-flap {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: linear-gradient(0deg, #f3e6ce 0%, #e7d5b5 100%);
+      clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+      border-radius: 0 0 10px 10px;
+      filter: drop-shadow(0 -3px 6px rgba(0, 0, 0, 0.1));
+    }
+
+    /* Top hinged flap */
+    .envelope-top-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      z-index: 6;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .envelope-top-flap-shape {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #f8efe0 0%, #e8d7b8 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.16));
+      border-radius: 10px 10px 0 0;
+    }
+
+    /* Hover lifts the flap slightly */
+    .envelope-scene:hover:not(.is-opening) .envelope-top-flap {
+      transform: rotateX(24deg);
+    }
+
+    /* Glowing Crimson Wax Seal */
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      z-index: 8;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #c93338 0%, var(--crimson) 55%, #661215 100%);
+      box-shadow:
+        0 0 22px var(--crimson-glow),
+        0 6px 14px rgba(0, 0, 0, 0.45),
+        inset 0 2px 5px rgba(255, 190, 190, 0.35),
+        inset 0 -4px 8px rgba(50, 5, 8, 0.6);
+      display: grid;
+      place-items: center;
+      transition: transform 0.35s ease, opacity 0.45s ease, box-shadow 0.35s ease;
+    }
+
+    .wax-seal::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 209, 102, 0.28);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    .envelope-scene:hover .wax-seal {
+      transform: translate(-50%, -50%) scale(1.07);
+      box-shadow:
+        0 0 30px rgba(187, 62, 3, 0.8),
+        0 8px 18px rgba(0, 0, 0, 0.5),
+        inset 0 2px 5px rgba(255, 190, 190, 0.4);
+    }
+
+    .wax-seal svg {
+      width: 28px;
+      height: 28px;
+      fill: #640d10;
+      filter: drop-shadow(0 1px 0 rgba(255, 180, 180, 0.25));
+    }
+
+    /* Opening animation states */
+    .envelope-scene.is-opening .wax-seal {
+      transform: translate(-50%, -50%) scale(1.28) rotate(12deg);
+      opacity: 0;
+    }
+
+    .envelope-scene.is-opening .envelope-top-flap {
+      transform: rotateX(172deg);
+      z-index: 1;
+    }
+
+    .envelope-scene.is-sliding .envelope-letter-preview {
+      transform: translateY(-120px) scale(1.03);
+      z-index: 5;
+    }
+
+    /* ==========================================================================
+       6. STAGE 3: PARCHMENT LOVE LETTER & POLAROIDS
+       ========================================================================== */
+    .letter-stage-inner {
+      width: 100%;
+      max-width: 780px;
+      padding: 1.5rem 0 4.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    /* Parchment Card */
+    .parchment-card {
+      position: relative;
+      width: 100%;
+      background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.65), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(219, 190, 145, 0.35), transparent 55%),
+        linear-gradient(175deg, var(--parchment) 0%, var(--parchment-edge) 100%);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: clamp(1.8rem, 5vw, 3.4rem) clamp(1.4rem, 5vw, 3.4rem);
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.55),
+        0 0 45px rgba(255, 209, 102, 0.14),
+        inset 0 0 40px rgba(168, 130, 82, 0.18);
+      border: 1px solid rgba(212, 175, 115, 0.55);
+    }
+
+    /* Delicate inner border */
+    .parchment-card::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(155, 34, 38, 0.18);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .letter-header {
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .letter-date {
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-bottom: 0.45rem;
+    }
+
+    .letter-salutation {
+      font-family: var(--font-script);
+      font-size: clamp(2.2rem, 5vw, 3.1rem);
+      color: var(--crimson);
+      line-height: 1.15;
+    }
+
+    .letter-body {
+      font-family: var(--font-letter);
+      font-size: clamp(1rem, 2.2vw, 1.12rem);
+      line-height: 1.85;
+      color: var(--ink);
+      min-height: 210px;
+      white-space: pre-wrap;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      background-color: var(--crimson);
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: blink-cursor 0.85s step-end infinite;
+    }
+
+    .typing-cursor.is-hidden {
+      display: none;
+    }
+
+    @keyframes blink-cursor {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .letter-footer-row {
+      margin-top: 1.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .letter-signature {
+      font-family: var(--font-script);
+      font-size: 2rem;
+      color: var(--crimson);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .letter-signature.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .skip-type-btn {
+      background: transparent;
+      border: 1px solid rgba(155, 34, 38, 0.3);
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .skip-type-btn:hover {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background: rgba(155, 34, 38, 0.06);
+    }
+
+    .skip-type-btn.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       7. POLAROID PHOTO STRIP (3D FLIP CARDS)
+       ========================================================================== */
+    .polaroids-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .polaroids-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .polaroids-heading {
+      font-family: var(--font-serif-display);
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+      text-align: center;
+    }
+
+    .polaroid-strip {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .polaroid-card {
+      width: 220px;
+      height: 270px;
+      perspective: 1000px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Natural resting tilts */
+    .polaroid-card[data-tilt="left"] {
+      transform: rotate(-3deg);
+    }
+
+    .polaroid-card[data-tilt="center"] {
+      transform: rotate(1.5deg);
+    }
+
+    .polaroid-card[data-tilt="right"] {
+      transform: rotate(-2deg);
+    }
+
+    .polaroid-card:hover {
+      transform: rotate(0deg) translateY(-8px) scale(1.03);
+      z-index: 5;
+    }
+
+    .polaroid-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .polaroid-card.is-flipped .polaroid-inner {
+      transform: rotateY(180deg);
+    }
+
+    .polaroid-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--snow);
+      border-radius: 6px;
+      padding: 12px 12px 16px;
+      box-shadow:
+        0 16px 34px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .polaroid-front {
+      justify-content: space-between;
+    }
+
+    .polaroid-photo-frame {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #1c2541;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Styled placeholder backgrounds when no user photo src is provided */
+    .polaroid-photo-frame.theme-1 {
+      background: linear-gradient(145deg, #1b2a4a 0%, #3a506b 60%, #ffd166 140%);
+    }
+
+    .polaroid-photo-frame.theme-2 {
+      background: linear-gradient(145deg, #4b181b 0%, #9b2226 55%, #e9c46a 135%);
+    }
+
+    .polaroid-photo-frame.theme-3 {
+      background: linear-gradient(145deg, #0b132b 0%, #2b3a67 60%, #f8f9fa 150%);
+    }
+
+    .polaroid-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+      display: none;
+    }
+
+    .polaroid-img.has-src {
+      display: block;
+    }
+
+    .polaroid-placeholder-art {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      color: rgba(248, 249, 250, 0.88);
+      text-align: center;
+      padding: 0.75rem;
+      z-index: 1;
+    }
+
+    .polaroid-placeholder-art svg {
+      width: 42px;
+      height: 42px;
+      opacity: 0.9;
+    }
+
+    .polaroid-placeholder-art span {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    .polaroid-caption {
+      font-family: var(--font-script);
+      font-size: 1.55rem;
+      color: var(--ink);
+      text-align: center;
+      margin-top: 8px;
+      line-height: 1.1;
+    }
+
+    /* Polaroid Back */
+    .polaroid-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(165deg, #fbf4e6 0%, #efe2ca 100%);
+      color: var(--ink);
+      padding: 1.4rem 1.15rem;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 0.75rem;
+      border: 1px solid rgba(196, 164, 118, 0.45);
+    }
+
+    .polaroid-back-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--crimson);
+    }
+
+    .polaroid-back-note {
+      font-family: var(--font-letter);
+      font-style: italic;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .polaroid-back-hint {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      opacity: 0.75;
+      margin-top: auto;
+    }
+
+    /* ==========================================================================
+       8. FINAL SURPRISE BUTTON & COUPON REVEAL
+       ========================================================================== */
+    .surprise-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.9s ease 0.2s, transform 0.9s ease 0.2s;
+    }
+
+    .surprise-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .surprise-btn {
+      position: relative;
+      padding: 0.85rem 2rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold);
+      background: rgba(11, 19, 43, 0.65);
+      color: var(--gold);
+      font-family: var(--font-serif-display);
+      font-size: 1.05rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 24px rgba(255, 209, 102, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .surprise-btn:hover {
+      background: var(--gold);
+      color: var(--midnight);
+      box-shadow: 0 0 34px rgba(255, 209, 102, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .coupon-card {
+      width: min(460px, 92vw);
+      background: linear-gradient(145deg, #fffaf0 0%, #f5e6ca 100%);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 1.8rem 1.6rem;
+      text-align: center;
+      border: 2px dashed var(--crimson);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.5),
+        0 0 35px rgba(255, 209, 102, 0.28);
+      display: none;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .coupon-card.is-revealed {
+      display: block;
+    }
+
+    .coupon-card.is-animated {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .coupon-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-bottom: 0.4rem;
+    }
+
+    .coupon-title {
+      font-family: var(--font-script);
+      font-size: clamp(2rem, 5vw, 2.6rem);
+      color: var(--crimson);
+      margin-bottom: 0.55rem;
+    }
+
+    .coupon-desc {
+      font-family: var(--font-letter);
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .coupon-footer {
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       9. FLOATING MUSIC CONTROL (BOTTOM-RIGHT)
+       ========================================================================== */
+    .music-toggle {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 60;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      background: rgba(11, 19, 43, 0.72);
+      color: var(--gold);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .music-toggle:hover {
+      transform: scale(1.08);
+      border-color: var(--gold);
+      background: rgba(28, 37, 65, 0.88);
+    }
+
+    .music-toggle svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .music-toggle .icon-pause {
+      display: none;
+    }
+
+    .music-toggle.is-playing .icon-play {
+      display: none;
+    }
+
+    .music-toggle.is-playing .icon-pause {
+      display: block;
+    }
+
+    .music-toggle.is-playing {
+      box-shadow: 0 0 20px rgba(255, 209, 102, 0.35), 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE TWEAKS
+       ========================================================================== */
+    @media (max-width: 600px) {
+      .app-container {
+        padding: 1rem;
+      }
+
+      .polaroid-card {
+        width: 210px;
+        height: 260px;
+      }
+
+      .envelope-scene {
+        height: 220px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Full-screen ambient snowfall -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Full-screen fairy-dust trail & celebratory confetti -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- ========================================================================
+       BACKGROUND MUSIC PLACEHOLDER
+       CUSTOMIZE: Replace `src=""` below with your own MP3/OGG URL or local file
+       (e.g., src="christmas-piano.mp3"). If left empty, a gentle built-in
+       Web Audio API music-box melody plays softly when unmuted.
+       ======================================================================== -->
+  <audio id="bg-music" loop preload="auto">
+    <!-- <source src="your-soft-christmas-track.mp3" type="audio/mpeg" /> -->
+  </audio>
+
+  <button id="music-toggle" class="music-toggle" type="button" aria-label="Play or pause background music"
+    title="Toggle background music">
+    <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 5v14l11-7z" />
+    </svg>
+    <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+    </svg>
+  </button>
+
+  <main class="app-container">
+    <!-- ======================================================================
+         STAGE 1: INTERACTIVE SNOW GLOBE
+         ====================================================================== -->
+    <section id="stage-globe" class="stage is-active" aria-label="Interactive Snow Globe">
+      <h1 class="stage-subtitle">A Quiet Winter Wish</h1>
+      <p class="stage-hint">Tap or click the snow globe to shake</p>
+
+      <div id="snow-globe" class="snow-globe-wrapper" role="button" tabindex="0" aria-label="Shake the snow globe">
+        <div class="globe-sphere">
+          <!-- Swirling snow inside the globe -->
+          <canvas id="globe-snow-canvas" aria-hidden="true"></canvas>
+
+          <!-- Romantic couple under a glowing Christmas tree (SVG silhouette) -->
+          <svg class="globe-scene-svg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="treeGlow" cx="50%" cy="48%" r="45%">
+                <stop offset="0%" stop-color="#ffd166" stop-opacity="0.48" />
+                <stop offset="55%" stop-color="#ffd166" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#ffd166" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8f9fa" />
+                <stop offset="100%" stop-color="#cbd5e1" />
+              </linearGradient>
+            </defs>
+
+            <!-- Soft distant moon & warm tree aura -->
+            <circle cx="88" cy="84" r="18" fill="#f8f9fa" opacity="0.22" />
+            <circle cx="168" cy="165" r="105" fill="url(#treeGlow)" />
+
+            <!-- Snowy hill at bottom -->
+            <path d="M0,250 Q85,228 165,244 T320,242 L320,320 L0,320 Z" fill="url(#snowGround)" />
+
+            <!-- Christmas Tree Silhouette -->
+            <g transform="translate(178, 72)">
+              <!-- Trunk -->
+              <rect x="-8" y="156" width="16" height="22" rx="2" fill="#2c1610" />
+              <!-- Layered pine boughs -->
+              <polygon points="0,12 -34,62 34,62" fill="#0d2b22" />
+              <polygon points="0,42 -48,104 48,104" fill="#0a231c" />
+              <polygon points="0,78 -62,158 62,158" fill="#081c16" />
+
+              <!-- Glowing Star on Top -->
+              <polygon points="0,-4 4,6 15,6 6,12 9,22 0,16 -9,22 -6,12 -15,6 -4,6" fill="#ffd166" />
+
+              <!-- Warm Fairy Lights -->
+              <circle class="tree-light" cx="-10" cy="44" r="3" fill="#ffd166" />
+              <circle class="tree-light" cx="12" cy="52" r="2.6" fill="#ff9f1c" />
+              <circle class="tree-light" cx="-22" cy="84" r="3.2" fill="#ffd166" />
+              <circle class="tree-light" cx="6" cy="76" r="2.8" fill="#f8f9fa" />
+              <circle class="tree-light" cx="25" cy="92" r="3" fill="#ffd166" />
+              <circle class="tree-light" cx="-34" cy="128" r="3.2" fill="#ff9f1c" />
+              <circle class="tree-light" cx="-8" cy="118" r="3" fill="#ffd166" />
+              <circle class="tree-light" cx="18" cy="134" r="3.2" fill="#ffd166" />
+              <circle class="tree-light" cx="38" cy="144" r="2.8" fill="#f8f9fa" />
+              <circle class="tree-light" cx="-18" cy="146" r="2.6" fill="#9b2226" />
+            </g>
+
+            <!-- Romantic Couple Silhouette standing close under the tree -->
+            <g transform="translate(115, 198)" fill="#0b132b">
+              <!-- Person 1 (slightly taller, left) -->
+              <circle cx="0" cy="0" r="8.5" />
+              <path d="M-9,12 C-9,8 9,8 9,12 L11,42 L7,42 L6,60 L-6,60 L-7,42 L-10,42 Z" />
+              <!-- Cozy scarf accent -->
+              <path d="M-7,10 Q0,14 7,10 L6,15 Q0,18 -6,15 Z" fill="#9b2226" />
+
+              <!-- Person 2 (leaning in, right) -->
+              <circle cx="20" cy="5" r="7.8" />
+              <path d="M12,16 C12,12 28,12 28,16 L31,45 L26,45 L25,60 L15,60 L14,45 L10,45 Z" />
+              <!-- Joined hands -->
+              <path d="M6,26 Q11,30 14,27" stroke="#0b132b" stroke-width="4" stroke-linecap="round" fill="none" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="globe-base">
+          <!-- CUSTOMIZE: Change the engraved plaque text -->
+          <span class="globe-plaque">Winter 2026</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         STAGE 2: WAX-SEALED ENVELOPE
+         ====================================================================== -->
+    <section id="stage-envelope" class="stage" aria-label="Wax-Sealed Love Letter Envelope">
+      <h2 class="stage-subtitle">Sealed With Love</h2>
+      <p class="stage-hint">Click the wax seal to open</p>
+
+      <div id="envelope" class="envelope-scene" role="button" tabindex="0" aria-label="Open the wax-sealed envelope">
+        <div class="envelope-body">
+          <!-- Folded letter preview inside -->
+          <div class="envelope-letter-preview" aria-hidden="true">
+            <span>For You</span>
+            <div class="envelope-letter-lines">
+              <i></i><i></i><i></i>
+            </div>
+          </div>
+
+          <div class="envelope-front-flaps"></div>
+          <div class="envelope-bottom-flap"></div>
+
+          <!-- Hinged Top Flap -->
+          <div class="envelope-top-flap">
+            <div class="envelope-top-flap-shape"></div>
+          </div>
+
+          <!-- Glowing Crimson Wax Seal -->
+          <div class="wax-seal" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         STAGE 3: LOVE LETTER, POLAROIDS & FINAL SURPRISE
+         ====================================================================== -->
+    <section id="stage-letter" class="stage" aria-label="Christmas Love Letter">
+      <div class="letter-stage-inner">
+        <!-- Parchment Love Letter -->
+        <article class="parchment-card">
+          <header class="letter-header">
+            <!-- CUSTOMIZE: Change the date and salutation -->
+            <p class="letter-date">December 25th</p>
+            <h2 class="letter-salutation">My Dearest Love,</h2>
+          </header>
+
+          <div class="letter-body" aria-live="polite">
+            <span id="typewriter-text"></span><span id="typing-cursor" class="typing-cursor"></span>
+          </div>
+
+          <div class="letter-footer-row">
+            <!-- CUSTOMIZE: Change your sign-off -->
+            <p id="letter-signature" class="letter-signature">Forever yours, Me</p>
+            <button id="skip-type-btn" class="skip-type-btn" type="button">Reveal full letter</button>
+          </div>
+        </article>
+
+        <!-- 3 Clickable Polaroid Memory Cards -->
+        <section id="polaroids-section" class="polaroids-section" aria-label="Favorite Memories">
+          <p class="polaroids-heading">Tap a Polaroid to flip &amp; read the memory</p>
+
+          <div class="polaroid-strip">
+            <!-- ================================================================
+                 POLAROID 1
+                 CUSTOMIZE: Add your photo path to `src=""` on the <img> tag,
+                 and edit the caption and back note below.
+                 ================================================================ -->
+            <div class="polaroid-card" data-tilt="left" role="button" tabindex="0" aria-label="Polaroid 1: Tap to flip">
+              <div class="polaroid-inner">
+                <div class="polaroid-face polaroid-front">
+                  <div class="polaroid-photo-frame theme-1">
+                    <img class="polaroid-img" src="pic1.jpg" alt="Our 4-panel photobooth strip" style="object-fit: contain; background: #0e0d12;" />
+                    <div class="polaroid-placeholder-art">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93" stroke-linecap="round" />
+                      </svg>
+                      <span>Drop Photo 1 Here</span>
+                    </div>
+                  </div>
+                  <p class="polaroid-caption">4 Frames of Us</p>
+                </div>
+                <div class="polaroid-face polaroid-back">
+                  <span class="polaroid-back-badge">Memory I</span>
+                  <p class="polaroid-back-note">
+                    "Apat na pose, pero iisa lang ang sigurado—kahit saang frame pa tayo, ikaw at ikaw pa rin ang paborito kong kasama."
+                  </p>
+                  <span class="polaroid-back-hint">Tap to flip back</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ================================================================
+                 POLAROID 2
+                 CUSTOMIZE: Add your photo path to `src=""` on the <img> tag.
+                 ================================================================ -->
+            <div class="polaroid-card" data-tilt="center" role="button" tabindex="0"
+              aria-label="Polaroid 2: Tap to flip">
+              <div class="polaroid-inner">
+                <div class="polaroid-face polaroid-front">
+                  <div class="polaroid-photo-frame theme-2">
+                    <img class="polaroid-img" src="pic 2.jpg" alt="Our arcade date selfie" style="object-position: center 25%;" />
+                    <div class="polaroid-placeholder-art">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                          d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                      </svg>
+                      <span>Drop Photo 2 Here</span>
+                    </div>
+                  </div>
+                  <p class="polaroid-caption">You're My High Score</p>
+                </div>
+                <div class="polaroid-face polaroid-back">
+                  <span class="polaroid-back-badge">Memory II</span>
+                  <p class="polaroid-back-note">
+                    "Sa dami ng laro sa arcade, ikaw pa rin ang pinakamagandang premyo na napanalunan ko—and I’d choose to play life with you every single time."
+                  </p>
+                  <span class="polaroid-back-hint">Tap to flip back</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ================================================================
+                 POLAROID 3
+                 CUSTOMIZE: Add your photo path to `src=""` on the <img> tag.
+                 ================================================================ -->
+            <div class="polaroid-card" data-tilt="right" role="button" tabindex="0"
+              aria-label="Polaroid 3: Tap to flip">
+              <div class="polaroid-inner">
+                <div class="polaroid-face polaroid-front">
+                  <div class="polaroid-photo-frame theme-3">
+                    <img class="polaroid-img" src="pic 3.jpg" alt="Our sweet selfie together" style="object-position: center 25%;" />
+                    <div class="polaroid-placeholder-art">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <polygon
+                          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                      </svg>
+                      <span>Drop Photo 3 Here</span>
+                    </div>
+                  </div>
+                  <p class="polaroid-caption">My Warmest Light</p>
+                </div>
+                <div class="polaroid-face polaroid-back">
+                  <span class="polaroid-back-badge">Memory III</span>
+                  <p class="polaroid-back-note">
+                    "Hindi ko na kailangan ng kahit anong filter o magic—isang ngiti mo lang, buo na agad ang araw ko. Mahal kita palagi."
+                  </p>
+                  <span class="polaroid-back-hint">Tap to flip back</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Final Surprise Button & Coupon -->
+        <section id="surprise-section" class="surprise-section" aria-label="Final Surprise">
+          <button id="surprise-btn" class="surprise-btn" type="button">One Last Thing...</button>
+
+          <!-- CUSTOMIZE: Edit your holiday coupon / promise below -->
+          <div id="coupon-card" class="coupon-card" aria-live="polite">
+            <p class="coupon-eyebrow">Official Holiday Promise</p>
+            <h3 class="coupon-title">Just For You</h3>
+            <p class="coupon-desc">
+              I LOVE YOU ALWAYS BABUUUUUUU
+            </p>
+
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ======================================================================
+         CUSTOMIZE YOUR LOVE LETTER TEXT HERE
+         ====================================================================== */
+      const LOVE_LETTER_TEXT = [
+        "When the winter nights grow cold and the world slows down beneath the snow, you are the warmth I always find my way back to.",
+        "Thank you for every quiet laugh, every hand held in the dark, and every little moment you've turned into a memory I'll treasure forever.",
+        "May this Christmas wrap us in soft lights, peaceful nights, and a thousand more reasons to smile together."
+      ].join("\n\n");
+
+      /* ======================================================================
+         1. AMBIENT FULL-SCREEN SNOWFALL CANVAS
+         ====================================================================== */
+      const snowCanvas = document.getElementById("snow-canvas");
+      const snowCtx = snowCanvas.getContext("2d");
+      let snowWidth = 0;
+      let snowHeight = 0;
+      const snowflakes = [];
+      const SNOW_COUNT = 110;
+
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowWidth = window.innerWidth;
+        snowHeight = window.innerHeight;
+
+        snowCanvas.width = snowWidth * dpr;
+        snowCanvas.height = snowHeight * dpr;
+        snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        fxCanvas.width = snowWidth * dpr;
+        fxCanvas.height = snowHeight * dpr;
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createSnowflake(randomY = false) {
+        const depth = Math.random(); // 0 = far, 1 = close
+        return {
+          x: Math.random() * snowWidth,
+          y: randomY ? Math.random() * snowHeight : -10,
+          radius: 1 + depth * 2.8,
+          speedY: 0.35 + depth * 1.15,
+          driftAmp: 0.25 + depth * 0.55,
+          driftFreq: 0.008 + Math.random() * 0.015,
+          phase: Math.random() * Math.PI * 2,
+          opacity: 0.2 + depth * 0.65,
+        };
+      }
+
+      /* ======================================================================
+         2. FAIRY-DUST TRAIL & CONFETTI CANVAS
+         ====================================================================== */
+      const fxCanvas = document.getElementById("fx-canvas");
+      const fxCtx = fxCanvas.getContext("2d");
+      const fairyParticles = [];
+      const confettiParticles = [];
+      let lastTrailTime = 0;
+
+      function spawnFairyDust(x, y, count = 2) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 0.25 + Math.random() * 0.9;
+          fairyParticles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.3,
+            size: 1.4 + Math.random() * 2.4,
+            alpha: 0.9,
+            decay: 0.02 + Math.random() * 0.018,
+            color: Math.random() > 0.3 ? "#ffd166" : "#f8f9fa",
+          });
+        }
+      }
+
+      function handlePointerTrail(clientX, clientY) {
+        const now = performance.now();
+        if (now - lastTrailTime < 22) return;
+        lastTrailTime = now;
+        spawnFairyDust(clientX, clientY, 2);
+      }
+
+      window.addEventListener("pointermove", (e) => {
+        handlePointerTrail(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener("touchmove", (e) => {
+        if (e.touches[0]) {
+          handlePointerTrail(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      function spawnConfettiBurst(originX, originY) {
+        const colors = ["#ffd166", "#f8f9fa", "#9b2226", "#ffe8a3"];
+        for (let i = 0; i < 85; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+          const speed = 4 + Math.random() * 9.5;
+          confettiParticles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2,
+            gravity: 0.16 + Math.random() * 0.08,
+            drag: 0.985,
+            size: 5 + Math.random() * 6,
+            rotation: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.18,
+            alpha: 1,
+            shape: Math.random() > 0.45 ? "heart" : "snowflake",
+            color: colors[Math.floor(Math.random() * colors.length)],
+          });
+        }
+      }
+
+      function drawHeart(ctx, x, y, size, rotation, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        const s = size * 0.55;
+        ctx.moveTo(0, s * 0.6);
+        ctx.bezierCurveTo(s * 1.4, -s * 0.5, s * 0.6, -s * 1.5, 0, -s * 0.45);
+        ctx.bezierCurveTo(-s * 0.6, -s * 1.5, -s * 1.4, -s * 0.5, 0, s * 0.6);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSnowflakeShape(ctx, x, y, size, rotation, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i < 3; i++) {
+          const a = (i * Math.PI) / 3;
+          const dx = Math.cos(a) * size * 0.6;
+          const dy = Math.sin(a) * size * 0.6;
+          ctx.moveTo(-dx, -dy);
+          ctx.lineTo(dx, dy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function animateAmbient() {
+        // 1. Background snow
+        snowCtx.clearRect(0, 0, snowWidth, snowHeight);
+        for (let i = 0; i < snowflakes.length; i++) {
+          const f = snowflakes[i];
+          f.phase += f.driftFreq;
+          f.x += Math.sin(f.phase) * f.driftAmp;
+          f.y += f.speedY;
+
+          if (f.y > snowHeight + 10) {
+            snowflakes[i] = createSnowflake(false);
+          }
+          if (f.x > snowWidth + 10) f.x = -10;
+          if (f.x < -10) f.x = snowWidth + 10;
+
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(248, 249, 250, ${f.opacity})`;
+          snowCtx.fill();
+        }
+
+        // 2. Fairy dust + confetti overlay
+        fxCtx.clearRect(0, 0, snowWidth, snowHeight);
+
+        for (let i = fairyParticles.length - 1; i >= 0; i--) {
+          const p = fairyParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            fairyParticles.splice(i, 1);
+            continue;
+          }
+          fxCtx.save();
+          fxCtx.globalAlpha = p.alpha;
+          fxCtx.fillStyle = p.color;
+          fxCtx.shadowColor = "#ffd166";
+          fxCtx.shadowBlur = 8;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.restore();
+        }
+
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+          const c = confettiParticles[i];
+          c.vx *= c.drag;
+          c.vy = c.vy * c.drag + c.gravity;
+          c.x += c.vx;
+          c.y += c.vy;
+          c.rotation += c.rotSpeed;
+          if (c.y > snowHeight * 0.75) {
+            c.alpha -= 0.02;
+          }
+          if (c.alpha <= 0 || c.y > snowHeight + 30) {
+            confettiParticles.splice(i, 1);
+            continue;
+          }
+          if (c.shape === "heart") {
+            drawHeart(fxCtx, c.x, c.y, c.size, c.rotation, c.color, c.alpha);
+          } else {
+            drawSnowflakeShape(fxCtx, c.x, c.y, c.size, c.rotation, c.color, c.alpha);
+          }
+        }
+
+        requestAnimationFrame(animateAmbient);
+      }
+
+      resizeCanvases();
+      window.addEventListener("resize", resizeCanvases);
+      for (let i = 0; i < SNOW_COUNT; i++) {
+        snowflakes.push(createSnowflake(true));
+      }
+      requestAnimationFrame(animateAmbient);
+
+      /* ======================================================================
+         3. BACKGROUND MUSIC CONTROLLER (AUDIO TAG + SOFT MUSIC-BOX FALLBACK)
+         ====================================================================== */
+      const bgMusicEl = document.getElementById("bg-music");
+      const musicBtn = document.getElementById("music-toggle");
+      let isMusicPlaying = false;
+      let audioCtx = null;
+      let chimeTimer = null;
+
+      // Gentle pentatonic winter music-box notes (Hz) used only if <audio> has no source
+      const CHIME_NOTES = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 493.88];
+      let chimeStep = 0;
+
+      function hasExternalAudioSource() {
+        return Boolean(bgMusicEl.currentSrc || bgMusicEl.querySelector("source")?.getAttribute("src"));
+      }
+
+      function playSoftChimeNote() {
+        if (!audioCtx || !isMusicPlaying) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(CHIME_NOTES[chimeStep % CHIME_NOTES.length], now);
+        chimeStep++;
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.035, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.9);
+      }
+
+      function startMusic() {
+        if (isMusicPlaying) return;
+        isMusicPlaying = true;
+        musicBtn.classList.add("is-playing");
+
+        if (hasExternalAudioSource()) {
+          bgMusicEl.volume = 0.45;
+          bgMusicEl.play().catch(() => {
+            // Browser autoplay policy blocked; user can tap toggle button
+          });
+        } else {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            if (!audioCtx) audioCtx = new AudioContextClass();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            playSoftChimeNote();
+            chimeTimer = setInterval(playSoftChimeNote, 950);
+          }
+        }
+      }
+
+      function pauseMusic() {
+        isMusicPlaying = false;
+        musicBtn.classList.remove("is-playing");
+        if (hasExternalAudioSource()) {
+          bgMusicEl.pause();
+        }
+        if (chimeTimer) {
+          clearInterval(chimeTimer);
+          chimeTimer = null;
+        }
+      }
+
+      musicBtn.addEventListener("click", () => {
+        if (isMusicPlaying) {
+          pauseMusic();
+        } else {
+          startMusic();
+        }
+      });
+
+      /* ======================================================================
+         4. STAGE TRANSITION HELPERS
+         ====================================================================== */
+      const stageGlobe = document.getElementById("stage-globe");
+      const stageEnvelope = document.getElementById("stage-envelope");
+      const stageLetter = document.getElementById("stage-letter");
+
+      function switchStage(fromStage, toStage) {
+        fromStage.classList.remove("is-active");
+        setTimeout(() => {
+          toStage.classList.add("is-active");
+        }, 380);
+      }
+
+      /* ======================================================================
+         5. STAGE 1: SNOW GLOBE SWIRL & INTERACTION
+         ====================================================================== */
+      const globeEl = document.getElementById("snow-globe");
+      const globeCanvas = document.getElementById("globe-snow-canvas");
+      const globeCtx = globeCanvas.getContext("2d");
+      const globeParticles = [];
+      let globeSwirlBoost = 0;
+      let globeActive = true;
+
+      function initGlobeSnow() {
+        const size = 320;
+        globeCanvas.width = size;
+        globeCanvas.height = size;
+        for (let i = 0; i < 65; i++) {
+          globeParticles.push({
+            x: Math.random() * size,
+            y: Math.random() * size,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: 0.35 + Math.random() * 0.7,
+            r: 1.2 + Math.random() * 2.2,
+            alpha: 0.45 + Math.random() * 0.5,
+          });
+        }
+      }
+
+      function animateGlobeSnow() {
+        if (!globeActive) return;
+        const size = 320;
+        globeCtx.clearRect(0, 0, size, size);
+
+        if (globeSwirlBoost > 0) {
+          globeSwirlBoost *= 0.97;
+        }
+
+        for (const p of globeParticles) {
+          if (globeSwirlBoost > 0.2) {
+            const dx = p.x - size / 2;
+            const dy = p.y - size / 2;
+            p.vx += (-dy * 0.0028 + (Math.random() - 0.5) * 0.5) * globeSwirlBoost;
+            p.vy += (dx * 0.0028 - 0.18) * globeSwirlBoost;
+          } else {
+            p.vx = p.vx * 0.96 + (Math.random() - 0.5) * 0.05;
+            p.vy = p.vy * 0.96 + 0.03;
+            if (p.vy > 1.1) p.vy = 1.1;
+          }
+
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.y > size - 48) {
+            p.y = 18 + Math.random() * 25;
+            p.x = 40 + Math.random() * (size - 80);
+          }
+          if (p.y < 10) p.y = size - 60;
+          if (p.x < 10) p.x = size - 10;
+          if (p.x > size - 10) p.x = 10;
+
+          globeCtx.beginPath();
+          globeCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          globeCtx.fillStyle = `rgba(248, 249, 250, ${p.alpha})`;
+          globeCtx.fill();
+        }
+
+        requestAnimationFrame(animateGlobeSnow);
+      }
+
+      initGlobeSnow();
+      requestAnimationFrame(animateGlobeSnow);
+
+      let globeTriggered = false;
+      function triggerSnowGlobe() {
+        if (globeTriggered) return;
+        globeTriggered = true;
+
+        // Start gentle background music on first user interaction
+        startMusic();
+
+        globeEl.classList.add("is-shaking");
+        globeSwirlBoost = 1.4;
+
+        setTimeout(() => {
+          switchStage(stageGlobe, stageEnvelope);
+          setTimeout(() => {
+            globeActive = false;
+          }, 1000);
+        }, 1550);
+      }
+
+      globeEl.addEventListener("click", triggerSnowGlobe);
+      globeEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          triggerSnowGlobe();
+        }
+      });
+
+      /* ======================================================================
+         6. STAGE 2: WAX-SEALED ENVELOPE INTERACTION
+         ====================================================================== */
+      const envelopeEl = document.getElementById("envelope");
+      let envelopeOpened = false;
+
+      function openEnvelope() {
+        if (envelopeOpened) return;
+        envelopeOpened = true;
+
+        envelopeEl.classList.add("is-opening");
+
+        setTimeout(() => {
+          envelopeEl.classList.add("is-sliding");
+        }, 420);
+
+        setTimeout(() => {
+          switchStage(stageEnvelope, stageLetter);
+          setTimeout(startTypewriter, 650);
+        }, 1350);
+      }
+
+      envelopeEl.addEventListener("click", openEnvelope);
+      envelopeEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openEnvelope();
+        }
+      });
+
+      /* ======================================================================
+         7. STAGE 3: TYPEWRITER LOVE LETTER & POLAROID 3D FLIPS
+         ====================================================================== */
+      const typewriterEl = document.getElementById("typewriter-text");
+      const cursorEl = document.getElementById("typing-cursor");
+      const signatureEl = document.getElementById("letter-signature");
+      const skipBtn = document.getElementById("skip-type-btn");
+      const polaroidsSection = document.getElementById("polaroids-section");
+      const surpriseSection = document.getElementById("surprise-section");
+
+      let charIndex = 0;
+      let typingTimeout = null;
+      let typingDone = false;
+
+      function finishTypewriter() {
+        if (typingDone) return;
+        typingDone = true;
+        if (typingTimeout) clearTimeout(typingTimeout);
+
+        typewriterEl.textContent = LOVE_LETTER_TEXT;
+        cursorEl.classList.add("is-hidden");
+        skipBtn.classList.add("is-hidden");
+        signatureEl.classList.add("is-visible");
+        polaroidsSection.classList.add("is-visible");
+        surpriseSection.classList.add("is-visible");
+      }
+
+      function startTypewriter() {
+        if (typingDone) return;
+        if (charIndex < LOVE_LETTER_TEXT.length) {
+          const nextChar = LOVE_LETTER_TEXT.charAt(charIndex);
+          typewriterEl.textContent += nextChar;
+          charIndex++;
+
+          const delay = nextChar === "\n" ? 260 : nextChar === "." || nextChar === "," ? 90 : 24;
+          typingTimeout = setTimeout(startTypewriter, delay);
+        } else {
+          finishTypewriter();
+        }
+      }
+
+      skipBtn.addEventListener("click", finishTypewriter);
+
+      // Polaroid Photo Handling: automatically show <img> when user provides a valid src
+      document.querySelectorAll(".polaroid-img").forEach((img) => {
+        const srcAttr = img.getAttribute("src");
+        if (srcAttr && srcAttr.trim() !== "") {
+          img.addEventListener("load", () => img.classList.add("has-src"));
+          img.addEventListener("error", () => img.classList.remove("has-src"));
+          if (img.complete && img.naturalWidth > 0) {
+            img.classList.add("has-src");
+          }
+        }
+      });
+
+      // Polaroid 3D Flip on Click / Tap / Keyboard
+      document.querySelectorAll(".polaroid-card").forEach((card) => {
+        const toggleFlip = () => card.classList.toggle("is-flipped");
+        card.addEventListener("click", toggleFlip);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleFlip();
+          }
+        });
+      });
+
+      /* ======================================================================
+         8. FINAL SURPRISE BUTTON & CONFETTI COUPON REVEAL
+         ====================================================================== */
+      const surpriseBtn = document.getElementById("surprise-btn");
+      const couponCard = document.getElementById("coupon-card");
+
+      surpriseBtn.addEventListener("click", () => {
+        const rect = surpriseBtn.getBoundingClientRect();
+        const originX = rect.left + rect.width / 2;
+        const originY = rect.top + rect.height / 2;
+
+        spawnConfettiBurst(originX, originY);
+
+        if (!couponCard.classList.contains("is-revealed")) {
+          couponCard.classList.add("is-revealed");
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              couponCard.classList.add("is-animated");
+            });
+          });
+          surpriseBtn.textContent = "Celebrate Again ✨";
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>
